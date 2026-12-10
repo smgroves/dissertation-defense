@@ -8,9 +8,9 @@
 <!--
   Online version of the defense deck. deck.mp4 is PowerPoint's own movie export of
   the original .pptx (every click turned into a timed step), so the slides, morph
-  transitions and animations are exactly what PowerPoint draws. stops.json lists
-  the time of each "click" state; this page plays the video from one stop to the
-  next, like clicking through the talk.
+  transitions and animations are exactly what PowerPoint draws. stops.json lists,
+  for each click state, when it settles (s) and the end of its still stretch (e,
+  a keyframe). A click plays from e of the current state to s of the next.
 -->
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
@@ -67,19 +67,22 @@
   }
   function seekTo(k) {
     k = Math.max(0, Math.min(stops.length - 1, k));
-    target = null; v.pause(); i = k; v.currentTime = stops[k].t; update();
+    target = null; v.pause(); i = k; v.currentTime = stops[k].e; update();
   }
   function next() {
     if (target !== null) { seekTo(i); return; }        // still animating: finish it now
     if (i >= stops.length - 1) return;
-    i += 1; target = stops[i].t; update();
+    // jump to the end of the current still stretch (same picture, keyframe), then play
+    // only the next animation/transition and stop as soon as it settles
+    v.currentTime = stops[i].e;
+    i += 1; target = stops[i].s; update();
     v.play();
     watch();
   }
   function prev() { seekTo(i - 1); }
   function watch() {
     if (target === null) return;
-    if (v.currentTime >= target - 0.02 || v.ended) { v.pause(); v.currentTime = target; target = null; return; }
+    if (v.currentTime >= target - 0.02 || v.ended) { v.pause(); target = null; return; }
     requestAnimationFrame(watch);
   }
 
