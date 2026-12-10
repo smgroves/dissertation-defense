@@ -86,7 +86,7 @@
     requestAnimationFrame(watch);
   }
 
-  fetch('stops.json').then(function (r) { return r.json(); }).then(function (data) {
+  fetch('stops.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (data) {
     stops = data.stops; nSlides = stops[stops.length - 1].slide;
     var s = parseInt(location.hash.slice(1), 10);
     var start = (s >= 1 && s <= nSlides) ? firstStopOfSlide(s) : 0;
